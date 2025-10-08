@@ -1,0 +1,62 @@
+# Tomcat
+server:
+  port: 9222
+
+# Spring
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  elasticsearch:
+    url: http://localhost:9200
+  application:
+    # 应用名称
+    name: smartLive-ai
+  ai:
+    vectorstore:
+#      es向量库
+      elasticsearch:
+        index-name: smartlive_ai_index # 索引名称
+        host: http://localhost:9200
+        initialize-schema: true # 是否初始化索引结构
+        similarity: cosine # 相似度计算方式
+        dimensions: 1024 # 向量维度
+      milvus:
+        host: 192.168.182.20
+        port: 19530
+        collection-name: "shops"
+        database-name: "default"
+        embedding-dimension: 1536
+        metric-type: COSINE
+        index-type: IVF_FLAT
+        initialize-schema: true  # 确保启用自动初始化
+        auto-create-collection: true
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: deepseek-r1:7b
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: sk-f2ef71a7bc0d4eadae5f54547c5dad4a
+      chat:
+        options:
+          model: qwen3-max
+      embedding:
+        options:
+          model: text-embedding-v3
+          dimensions: 1024
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: 127.0.0.1:8848
+      config:
+        # 配置中心地址
+        server-addr: 127.0.0.1:8848
+        # 配置文件格式
+        file-extension: yml
+        # 共享配置
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
