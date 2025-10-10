@@ -18,7 +18,7 @@ public class AIChatRequest {
     private Integer pageNum = 1;
     
     // 位置信息
-    private String location;
-    private Double latitude;
-    private Double longitude;
+    private String district;
+    private Double x;
+    private Double y;
 }

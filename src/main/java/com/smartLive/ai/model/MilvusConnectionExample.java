@@ -17,7 +17,7 @@ public class MilvusConnectionExample {
 
         // 创建客户端连接
         MilvusClient client = new MilvusServiceClient(connectParam);
-//        createCollection(client, "vector_store");
+        createCollection(client, "vector_store");
 
         // 验证连接（打印版本信息）
         System.out.println("Milvus 版本: " + client.getVersion());

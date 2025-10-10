@@ -1,10 +1,7 @@
 package com.smartLive.ai.service.handlers;
 
 import com.smartLive.ai.entity.request.AIChatRequest;
-import org.springframework.ai.document.Document;
 import reactor.core.publisher.Flux;
-
-import java.util.List;
 
 public interface ChatHandler {
     
@@ -26,7 +23,7 @@ public interface ChatHandler {
     /**
      * 创建prompt工程
      */
-    String buildPrompt(String message, List<Document> documents);
+    String buildPrompt(AIChatRequest request);
 
     /**
      * 处理器优先级（数值越小优先级越高）

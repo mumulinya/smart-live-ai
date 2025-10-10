@@ -4,12 +4,9 @@ import com.smartLive.ai.entity.request.AIChatRequest;
 import com.smartLive.ai.service.ai.AIClient;
 import com.smartLive.ai.service.handlers.ChatHandler;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.document.Document;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -34,8 +31,9 @@ public class DefaultHandler implements ChatHandler {
         
         try {
             // 直接调用AI进行通用对话
-            String prompt = buildPrompt(request.getMessage(), null);
-            Flux<String> aiResponse = aiClient.generate(prompt);
+            String prompt = buildPrompt(request);
+            String sessionId = request.getSessionId();
+            Flux<String> aiResponse = aiClient.generate(prompt,sessionId);
             
             return aiResponse;
                     
@@ -48,11 +46,11 @@ public class DefaultHandler implements ChatHandler {
     /**
      * 创建prompt工程
      *
-     * @param message
-     * @param documents
+     * @param
+     * @param
      */
     @Override
-    public String buildPrompt(String message, List<Document> documents) {
+    public String buildPrompt(AIChatRequest request) {
         return """
                  # 角色：本地生活智能助手「小乖」
                                 
@@ -109,7 +107,7 @@ public class DefaultHandler implements ChatHandler {
                  - **理解偏差**："如果我理解有误，请告诉我您的具体需求"
                  - **系统限制**："目前我主要专注于本地生活服务，其他问题可能无法完美解答"      
                  我会尽我所能为您提供准确、有用的本地生活信息服务！😊
-                """.formatted(message);
+                """.formatted(request.getMessage());
     }
 
 

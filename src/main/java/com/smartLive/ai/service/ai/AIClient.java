@@ -6,6 +6,8 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -13,11 +15,11 @@ public class AIClient {
     private final ChatClient restaurantChatClient;
 
     private final ChatClient chatClient;
-    public Flux<String> generate(String prompt) {
+    public Flux<String> generate(String prompt, String chatId) {
         log.info("🚀 第二次调用大模型API");
         
         // 8.1 调用AI API（OpenAI/文心一言等）流式输出
-        Flux<String> response = callAIModel(prompt);
+        Flux<String> response = callAIModel(prompt, chatId);
 //        log.info("✅ AI调用成功，返回数据为: {}", response);
         return response;
     }
@@ -29,12 +31,12 @@ public class AIClient {
         log.info("✅ AI调用成功，返回数据为: {}", response);
         return response;
     }
-    private Flux<String> callAIModel(String prompt) {
+    private Flux<String> callAIModel(String prompt, String chatId) {
         // 实际调用AI模型的HTTP请求
         // 例如：OpenAI API、本地模型等
         Flux<String> content = restaurantChatClient.prompt()
                 .user(prompt)
-//                .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
+                .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
                 .stream()
                 .content();
         return content;
@@ -43,10 +45,10 @@ public class AIClient {
     private String firstCallAIModel(String prompt) {
         // 实际调用AI模型的HTTP请求
         // 例如：OpenAI API、本地模型等
-        String content = chatClient.prompt()
+        String content = restaurantChatClient.prompt()
                 .user(prompt)
-//                .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
                 .call()
+
                 .content();
         return content;
     }

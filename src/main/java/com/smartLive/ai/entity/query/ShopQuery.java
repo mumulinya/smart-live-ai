@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ShopQuery {
     @ToolParam(required = false, description = "商铺类型：1-美食 2-KTV 3-丽人·美发 4-健身运动 5-按摩·足疗 6-美容SPA 7-亲子游乐 8-酒吧 9-轰趴馆 10-美睫·美甲")
-    private String typeId;
+    private Long typeId;
     /** 商铺名称 */
     @ToolParam(required = false, description = "商铺名称")
     private String name;
@@ -27,7 +27,7 @@ public class ShopQuery {
     private Double y;
 
     @ToolParam(required = false, description = "均价，取整数")
-    private String avgPrice;
+    private Integer avgPrice;
 
     @ToolParam(required = false, description = "营业时间，例如 10:00-22:00")
     private String openHours;

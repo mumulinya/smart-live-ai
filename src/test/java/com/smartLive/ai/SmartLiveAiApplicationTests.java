@@ -1,8 +1,13 @@
 package com.smartLive.ai;
 
+import com.smartLive.ai.entity.query.ShopQuery;
+import com.smartLive.ai.entity.vo.CommentVO;
+import com.smartLive.ai.entity.vo.ShopVO;
 import com.smartLive.ai.entity.vo.VoucherVO;
+import com.smartLive.ai.feign.CommentClient;
 import com.smartLive.ai.feign.ShopClient;
 import com.smartLive.ai.feign.VoucherClient;
+import com.smartLive.ai.service.handlers.impl.CommentHandler;
 import com.smartLive.ai.utils.VectorDistanceUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
@@ -19,7 +24,9 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @SpringBootTest
 class SmartLiveAiApplicationTests {
@@ -38,8 +45,20 @@ class SmartLiveAiApplicationTests {
     private VoucherClient voucherClient;
 
     @Autowired
-    @Qualifier("couponVectorStore")
-    private VectorStore couponVectorStore;
+    @Qualifier("voucherVectorStore")
+    private VectorStore voucherVectorStore;
+
+    @Autowired
+    @Qualifier("commentVectorStore")
+    private VectorStore commentVectorStore;
+
+    @Autowired
+    private ShopClient shopClient;
+    @Autowired
+    private CommentClient commentClient;
+
+    @Autowired
+    private CommentHandler commentHandler;
     @Test
     public void testVectorStore(){
         Resource resource = new FileSystemResource("D:/智评生活/heima-ai/中二知识笔记.pdf");
@@ -123,61 +142,201 @@ class SmartLiveAiApplicationTests {
         }
     }
 
-    @Autowired
-    private ShopClient shopClient;
     @Test
-    public void testM() {
+    public void insertShop() {
         // 确保集合存在
         try {
-//            List<Document> documents = List.of(
-//                    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
-//                    new Document("The World is Big and Salvation Lurks Around the Corner"),
-//                    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
-//
-//            // 添加文档会触发集合创建
-//            vectorStore.add(documents);
-
-//
-//            //添加店铺数据
-//            List<ShopVO> shopList = shopClient.searchShopsByCategory(new ShopQuery());
-//            System.out.printf("搜索的数据为"+shopList);
-//             shopList = shopList.subList(10, 14);
-//            //把shopList转换为 DocumentList
-//             List<Document> documents = shopList.stream().map(shop -> new Document(shop.toString())).toList();
-//            shopVectorStore.add(documents);
 
 
+            //添加店铺数据
+            List<ShopVO> shopList = shopClient.searchShopsByCategory(new ShopQuery());
+            System.out.printf("搜索到的数据数量: " + shopList.size());
 
-            //添加优惠券数据
-            List<VoucherVO> voucherVOList = voucherClient.listVoucher();
-            System.out.printf("搜索的数据为"+voucherVOList);
-            //把shopList转换为 DocumentList
-            List<Document> documents = voucherVOList.stream().map(voucher -> new Document(voucher.toString())).toList();
-            couponVectorStore.add(documents);
+          // 分批处理，每批10个
+            int batchSize = 10;
+            for (int i = 0; i < shopList.size(); i += batchSize) {
+                int end = Math.min(i + batchSize, shopList.size());
+                List<ShopVO> batch = shopList.subList(i, end);
 
-            List<Document> results = this.couponVectorStore.similaritySearch(
-                    SearchRequest.builder().query("50代金券").topK(3).build());
+                // 转换为Document并添加元数据
+                List<Document> documents = batch.stream()
+                        .map(shop -> {
+                            // 1. 文档内容：需要被搜索的文本
+                            String content = String.format("%s %s %s",
+                                    shop.getName(), shop.getArea(), shop.getAddress());
+
+                            // 2. 元数据：用于过滤的固定值
+                            Map<String, Object> metadata = new HashMap<>();
+                            metadata.put("id", shop.getId());
+                            metadata.put("name", shop.getName());
+                            metadata.put("area", shop.getArea());
+                            metadata.put("address", shop.getAddress());
+                            metadata.put("x", shop.getX());
+                            metadata.put("y", shop.getY());
+                            metadata.put("sold", shop.getSold());
+                            metadata.put("comments", shop.getComments());
+                            metadata.put("openHours", shop.getOpenHours());
+                            metadata.put("images", shop.getImages());
+                            metadata.put("typeId", shop.getTypeId());
+                            metadata.put("avgPrice", shop.getAvgPrice());
+                            metadata.put("score", shop.getScore());
+
+                            return new Document(content, metadata);
+                        })
+                        .toList();
+
+                System.out.println("写入第 " + (i/batchSize + 1) + " 批数据，数量: " + documents.size());
+                shopVectorStore.add(documents);
+            }
+
+
+            List<Document> results = this.shopVectorStore.similaritySearch(
+                    SearchRequest.builder()
+                            .query("大关附近有美食吗")
+                            .topK(10)
+                            .filterExpression("avgPrice >= 50 && avgPrice <= 100")
+                            .build());
             results.forEach(r -> System.out.println(r.getText()+r.getScore()+r.getMedia()));
         } catch (Exception e) {
             System.err.println("Milvus 操作失败: " + e.getMessage());
             // 可能需要检查 Milvus 服务状态或重新配置
         }
-
-
-            //查询向量库
-//            List<Document> results = this.vectorStore.similaritySearch(
-//                    SearchRequest.builder().query("Spring").topK(2).build());
-//            results.forEach(r -> System.out.println(r.getText()+r.getScore()+r.getMedia()));
-
-            //查询店铺数据
-//            List<Document> results = this.shopVectorStore.similaritySearch(
-//                    SearchRequest.builder().query("老北京").topK(3).build());
-//            results.forEach(r -> System.out.println(r.getText()+r.getScore()+r.getMedia()));
-//        } catch (Exception e) {
-//            System.err.println("Milvus 操作失败: " + e.getMessage());
-//            // 可能需要检查 Milvus 服务状态或重新配置
-//        }
     }
+    @Test
+    public void insertVoucher() {
+        try {
 
+//            //添加优惠券数据
+            List<VoucherVO> voucherVOList = voucherClient.listVoucher();
+            System.out.printf("搜索到的数据数量: " + voucherVOList.size());
+            System.out.println("数据为"+voucherVOList);
+            // 分批处理，每批10个
+            int batchSize = 10;
+            for (int i = 0; i < voucherVOList.size(); i += batchSize) {
+                int end = Math.min(i + batchSize, voucherVOList.size());
+                List<VoucherVO> batch = voucherVOList.subList(i, end);
 
+                // 转换为Document并添加元数据
+                List<Document> documents = batch.stream()
+                        .map(voucher -> {
+                            // 1. 文档内容：需要被搜索的文本
+                            String content = String.format("%s %s %s",
+                                    voucher.getShopName(), voucher.getTitle(), voucher.getRules());
+
+                            // 构建元数据
+                            Map<String, Object> metadata = new HashMap<>();
+                            metadata.put("id", voucher.getId());
+                            metadata.put("shopId", voucher.getShopId());
+                            metadata.put("typeId", voucher.getTypeId());
+                            metadata.put("shopName", voucher.getShopName());
+                            metadata.put("title", voucher.getTitle());
+                            metadata.put("subTitle", voucher.getSubTitle());
+                            metadata.put("rules", voucher.getRules());
+                            metadata.put("payValue", voucher.getPayValue());
+                            metadata.put("actualValue", voucher.getActualValue());
+                            metadata.put("type", voucher.getType());
+                            metadata.put("status", voucher.getStatus());
+//                            metadata.put("stock", voucher.getStock());
+//                            metadata.put("beginTime", voucher.getBeginTime());
+//                            metadata.put("endTime", voucher.getEndTime());
+
+                            return new Document(content, metadata);
+                        })
+                        .toList();
+                voucherVectorStore.add(documents);
+            }
+//        查询店铺数据
+                List<Document> results = this.voucherVectorStore.similaritySearch(
+                        SearchRequest.builder()
+                                .query("50元代金券")
+//                                .filterExpression("shopName =='168茶餐厅'")
+                                .filterExpression("status=="+1)
+                                .similarityThreshold(0.7)
+                                .topK(3).build());
+                results.forEach(r -> System.out.println(r.getText() + r.getScore() + r.getMedia()));
+            } catch(Exception e){
+                System.err.println("Milvus 操作失败: " + e.getMessage());
+                // 可能需要检查 Milvus 服务状态或重新配置
+            }
+        }
+
+        @Test
+        public void insertComment() {
+            // 确保集合存在
+            try {
+                // 添加评论数据
+                List<CommentVO> commentList = commentClient.searchCommentList(); // 获取所有评论
+                System.out.printf("搜索到的评论数据数量: " + commentList.size());
+                System.out.println("数据为"+commentList);
+
+                // 分批处理，每批10个
+                int batchSize = 10;
+                for (int i = 0; i < commentList.size(); i += batchSize) {
+                    int end = Math.min(i + batchSize, commentList.size());
+                    List<CommentVO> batch = commentList.subList(i, end);
+
+                    // 转换为Document并添加元数据
+                    List<Document> documents = batch.stream()
+                            .map(comment -> {
+                                // 1. 文档内容：需要被搜索的文本
+                                String content = String.format("%s %s %s",
+                                        comment.getContent(),
+                                        comment.getNickName() != null ? comment.getNickName() : "",
+                                        comment.getSourceName() != null ? comment.getSourceName(): "");
+
+                                // 2. 元数据：用于过滤的固定值
+                                Map<String, Object> metadata = new HashMap<>();
+                                putIfNotNull(metadata, "id", comment.getId());
+                                putIfNotNull(metadata, "userId", comment.getUserId());
+                                putIfNotNull(metadata, "sourceType", comment.getSourceType());
+                                putIfNotNull(metadata, "sourceId", comment.getSourceId());
+                                putIfNotNull(metadata, "sourceName", comment.getSourceName());
+                                putIfNotNull(metadata, "parentId", comment.getParentId());
+//                                putIfNotNull(metadata, "answerId", comment.getAnswerId());
+                                putIfNotNull(metadata, "images", comment.getImages());
+                                putIfNotNull(metadata, "content", comment.getContent());
+                                putIfNotNull(metadata, "liked", comment.getLiked());
+                                putIfNotNull(metadata, "status", comment.getStatus());
+                                putIfNotNull(metadata, "rating", comment.getRating());
+                                putIfNotNull(metadata, "createTime", comment.getCreateTime());
+
+                                return new Document(content, metadata);
+                            })
+                            .toList();
+
+                    System.out.println("写入第 " + (i/batchSize + 1) + " 批评论数据，数量: " + documents.size());
+                    commentVectorStore.add(documents);
+                }
+
+                // 测试搜索评论
+                List<Document> results = this.commentVectorStore.similaritySearch(
+                        SearchRequest.builder()
+                                .query("服务很好")  // 搜索包含"服务很好"的评论
+                                .topK(10)
+                                .filterExpression("sourceType == 1 && status == '0'")  // 只查询店铺的正常评论
+                                .build());
+
+                System.out.println("搜索到的评论数量: " + results.size());
+                results.forEach(r -> System.out.println(r.getText() + " | 评分: " + r.getMetadata().get("rating") + " | 点赞: " + r.getMetadata().get("liked")));
+
+            } catch (Exception e) {
+                System.err.println("评论向量库操作失败: " + e.getMessage());
+                // 可能需要检查向量库服务状态或重新配置
+            }
+        }
+
+        @Test
+        public void aiCreateComment(){
+        CommentVO commentVO = new CommentVO();
+        commentVO.setSourceType(2);
+        commentVO.setSourceId(1L);
+        commentVO.setSourceName("海底捞火锅");
+        commentHandler.aiCreateComment(commentVO);
+        }
+    // 工具方法防止输入空值
+    private void putIfNotNull(Map<String, Object> map, String key, Object value) {
+        if (value != null) {
+            map.put(key, value);
+        }
+    }
 }

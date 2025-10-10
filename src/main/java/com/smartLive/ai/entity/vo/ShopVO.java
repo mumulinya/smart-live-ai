@@ -11,12 +11,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ShopVO {
     /** 商铺id */
-    private Integer id;
+    private Long id;
     /** 商铺名称 */
     private String name;
 
     /** 商铺类型的id */
-    private String typeId;
+    private Long typeId;
 
     /** 商铺图片，多个图片以','隔开 */
     private String images;
@@ -34,7 +34,7 @@ public class ShopVO {
     private Double y;
 
     /** 均价，取整数 */
-    private String avgPrice;
+    private Integer avgPrice;
 
     /** 销量 */
     private Integer sold;

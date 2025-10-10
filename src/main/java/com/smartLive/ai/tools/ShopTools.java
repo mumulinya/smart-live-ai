@@ -2,7 +2,7 @@ package com.smartLive.ai.tools;
 
 import com.smartLive.ai.entity.query.ShopQuery;
 import com.smartLive.ai.entity.vo.ShopVO;
-import com.smartLive.ai.feign.ShopClient;
+import com.smartLive.ai.service.rag.IShopRagService;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,35 +12,36 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class ShopTools {
-    private final ShopClient shopClient;
+    private final IShopRagService shopRagService;
+
     @Async
     @Tool(description = "根据商铺类型搜索店铺。支持按位置、价格、排序过滤。示例：'找附近的川菜馆'")
     public List<ShopVO> searchShopsByCategory(
             @Parameter(description = "商铺类型名称，如：美食、美发、健身", required = true)
-            String typeId,
+            Long typeId,
             @Parameter(description = "所在区域或商圈，如：陆家嘴、长沙五一广场，北京天安门", required = false)
             String area,
             @Parameter(description = "具体地址，如：上海浦东新区", required = false)
             String address,
             @Parameter(description = "价格区间描述，如：人均50以下、80-120", required = false)
-            String avgPrice,
+            Integer avgPrice,
             @Parameter(description = "排序方式：score(评分高优先), distance_asc(距离近优先), sold(销量高优先)", required = false)
-            String field
+            String field,
+            @ToolParam(description = "用户原始消息，用于RAG查询", required = false)
+            String userMessage
     ) throws ExecutionException, InterruptedException, TimeoutException {
-        log.info("🔍 正在调用searchShopsByCategory | category={}, area={}, avgPrice={}, field={}",
-                typeId, area, avgPrice, field);
+        log.info("🔍 正在调用searchShopsByCategory | category={}, area={}, avgPrice={}, field={},userMessage={}",
+                typeId, area, avgPrice, field, userMessage);
 
         // TODO: 实际调用 service 层，内部会根据 category 映射 typeId，解析 avgPrice，计算 x/y 距离等
-        ShopQuery shopQuery = new ShopQuery();
+        ShopVO shopQuery = new ShopVO();
         shopQuery.setTypeId(typeId);
         shopQuery.setArea(area);
         shopQuery.setAddress(address);
@@ -48,24 +49,21 @@ public class ShopTools {
         ShopQuery.Sort sort = new ShopQuery.Sort();
         sort.setField(field);
         sort.setAsc(true);
-        shopQuery.setSorts(List.of(sort));
-        CompletableFuture<List<ShopVO>>  future=CompletableFuture.supplyAsync(() -> {
-            List<ShopVO> shopVOS = shopClient.searchShopsByCategory(shopQuery);
-            shopVOS.forEach(shopVO -> log.info("🔍 搜索结果：{}", shopVO));
-            return shopVOS;
-        });
-        List<ShopVO> shopVOS = future.get(10, TimeUnit.SECONDS);
-        return shopVOS;
+        //调用rag
+        List<ShopVO> shopList = this.shopRagService.getShopList(shopQuery, userMessage);
+        return shopList;
     }
 
     @Tool(description = "获取某个店铺的详细信息（含地址、营业时间、评分、评论数量等）。示例：'海底捞几点关门？'")
     public ShopVO getShopDetails(
             @ToolParam(description = "店铺id", required = false)
-            Integer id,
+            Long id,
             @ToolParam(description = "店铺名称", required = false)
             String name,
             @ToolParam(description = "是否包含用户评论列表，默认false", required = false)
-            Boolean includeReviews
+            Boolean includeReviews,
+            @ToolParam(description = "用户原始消息，用于RAG查询", required = false)
+            String userMessage
     ) throws ExecutionException, InterruptedException, TimeoutException {
         boolean incRev = Boolean.TRUE.equals(includeReviews);
         log.info("📖正在查询： getShopDetails | id={}, name={}, includeReviews={}", id, name, incRev);
@@ -73,14 +71,8 @@ public class ShopTools {
         ShopVO shopVO = new ShopVO();
         shopVO.setId(id);
         shopVO.setName(name);
-        log.info("📖 发送查询请求的店铺数据：{}", shopVO);
-        CompletableFuture<ShopVO>  future=CompletableFuture.supplyAsync(() -> {
-           ShopVO shopVOs = shopClient.getShopDetails(shopVO);
-            log.info("🔍 搜索结果：{}", shopVOs);
-            return shopVOs;
-        });
-        ShopVO vo = future.get(10, TimeUnit.SECONDS);
-
+        //调用rag
+       ShopVO vo = this.shopRagService.getShopDetails(shopVO, userMessage);
         // TODO: 查询详情 + 评论
         return vo;
     }

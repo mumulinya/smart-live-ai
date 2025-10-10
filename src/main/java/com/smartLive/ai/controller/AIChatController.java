@@ -1,11 +1,17 @@
 package com.smartLive.ai.controller;
 
 import com.smartLive.ai.entity.request.AIChatRequest;
+import com.smartLive.ai.entity.vo.CommentVO;
+import com.smartLive.ai.repository.ChatHistoryRepository;
+import com.smartLive.ai.service.handlers.impl.CommentHandler;
 import com.smartLive.ai.service.orchestration.AIChatOrchestrator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
 @Slf4j
@@ -16,6 +22,11 @@ public class AIChatController {
     
     @Autowired
     private AIChatOrchestrator aiOrchestrator;
+
+    @Autowired
+    private CommentHandler commentHandler;
+    @Autowired
+    private  ChatHistoryRepository chatHistoryRepository;
     
     @PostMapping("/chat")
     public Flux<String> chat(@RequestBody AIChatRequest request) {
@@ -24,6 +35,8 @@ public class AIChatController {
                 request.getSessionId(), request.getMessage());
         
         try {
+            // 1.保存会话id
+            chatHistoryRepository.save("chat", request.getSessionId());
             Flux<String> response = aiOrchestrator.processMessage(request);
             return response;
             
@@ -32,9 +45,8 @@ public class AIChatController {
             return Flux.just("对不起，我无法理解你的问题。");
         }
     }
-    
-    @GetMapping("/health")
-    public String health() {
-        return "AI Chat Service is running!";
+    @PostMapping("/crateComment")
+    public void crateComment(@RequestBody CommentVO commentVO) {
+        commentHandler.aiCreateComment(commentVO);
     }
 }

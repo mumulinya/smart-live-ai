@@ -15,11 +15,11 @@ public class IntentRecognizer {
     
     // 意图关键词映射
     private static final List<IntentKeyword> INTENT_KEYWORDS = Arrays.asList(
+            new IntentKeyword("comment", Arrays.asList("好评","差评","追评","晒单","反馈","体验感","性价比","推荐指数","踩雷","种草","真实评价","细节点评","优惠实测","划算","不划算","避雷提醒","复购意愿","服务评价","口味评价","环境评价","活动体验","评价","评论")),
+        new IntentKeyword("voucher", Arrays.asList("优惠","券","折扣","打折","活动","促销","团购","套餐","省钱","便宜","特价","秒杀","立减","满减")),
         new IntentKeyword("shopSearch", Arrays.asList("店铺","餐厅","饭店","营业时间","地址","位置","附近","周边","推荐","评分","评价")),
-        new IntentKeyword("coupon", Arrays.asList("优惠","券","折扣","打折","活动","促销","团购","套餐","省钱","便宜","特价","秒杀","立减","满减")),
-        new IntentKeyword("blog", Arrays.asList("笔记","探店","攻略","推荐","分享","体验","评价","评论","图文","视频","博主","达人","种草","避雷")),
-        new IntentKeyword("comment", Arrays.asList("好评","差评","追评","晒单","反馈","体验感","性价比","推荐指数","踩雷","种草","真实评价","细节点评","优惠实测","划算","不划算","避雷提醒","复购意愿","服务评价","口味评价","环境评价","活动体验")));
-    
+        new IntentKeyword("blog", Arrays.asList("笔记","探店","攻略","推荐","分享","体验","评价","评论","图文","视频","博主","达人","种草","避雷")));
+
     public String recognizeIntent(String message) {
         if (message == null || message.trim().isEmpty()) {
             return "unknown";

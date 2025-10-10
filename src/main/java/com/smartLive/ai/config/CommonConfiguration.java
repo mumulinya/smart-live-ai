@@ -2,6 +2,7 @@ package com.smartLive.ai.config;
 
 import com.smartLive.ai.constants.SystemConstants;
 import com.smartLive.ai.model.AlibabaOpenAiChatModel;
+import com.smartLive.ai.tools.CommentTools;
 import com.smartLive.ai.tools.CourseTools;
 import com.smartLive.ai.tools.ShopTools;
 import com.smartLive.ai.tools.VoucherTools;
@@ -50,15 +51,15 @@ public class CommonConfiguration {
 //        return SimpleVectorStore.builder(embeddingModel).build();
 //    }
     @Bean
-    public ChatClient restaurantChatClient(AlibabaOpenAiChatModel model, ChatMemory chatMemory, ShopTools shopTools, VoucherTools voucherTools) {
+    public ChatClient restaurantChatClient(AlibabaOpenAiChatModel model, ChatMemory chatMemory, ShopTools shopTools, VoucherTools voucherTools, CommentTools commentTools) {
         return ChatClient
                 .builder(model)
 //                .defaultSystem(SystemConstants.RESTAURANT_SYSTEM_PROMPT)
                 .defaultAdvisors(
-                        new SimpleLoggerAdvisor()
-//                        new MessageChatMemoryAdvisor(chatMemory)
+                        new SimpleLoggerAdvisor(),
+                        new MessageChatMemoryAdvisor(chatMemory)
                 )
-                .defaultTools(shopTools, voucherTools)
+                .defaultTools(shopTools, voucherTools, commentTools)
                 .build();
     }
 

@@ -3,6 +3,7 @@ package com.smartLive.ai.tools;
 import com.smartLive.ai.entity.query.VoucherQuery;
 import com.smartLive.ai.entity.vo.VoucherVO;
 import com.smartLive.ai.feign.VoucherClient;
+import com.smartLive.ai.service.rag.impl.VoucherRagService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -21,29 +22,27 @@ import java.util.concurrent.TimeoutException;
 public class VoucherTools {
 
     private final VoucherClient voucherClient;
+    private final VoucherRagService voucherRagService;
     @Tool(description = "列出某类商铺或特定店铺的可用优惠券。示例：'星巴克有什么优惠？'")
     public List<VoucherVO> listVoucher(
-
-            @ToolParam(description = "店铺id，精确查询", required = false)
-            Long shopId,
             @ToolParam(description = "店铺名称", required = false)
             String shopName,
-            @ToolParam(description = "是否只显示当前有效的优惠券，默认true", required = false)
-            Boolean validNow
+            @ToolParam(description = "店铺类型", required = false)
+            Long typeId,
+            @ToolParam(description = "0,普通券；1,秒杀券", required = false)
+            Integer type,
+            @ToolParam(description = "用户原始消息，用于RAG查询", required = false)
+            String userMessage
     ) throws ExecutionException, InterruptedException, TimeoutException {
-        boolean isValidNow = validNow == null || validNow;
-        log.info("🎟️ listCoupons | shopId={}, validNow={}", shopId, isValidNow);
-        log.info("查询的店铺id为{}", shopId);
-        VoucherQuery query = new VoucherQuery();
-        query.setShopId(shopId);
-        query.setShopName(shopName);
-        CompletableFuture<List<VoucherVO>> future=CompletableFuture.supplyAsync(() -> {
-            List<VoucherVO> VoucherVOS = voucherClient.listVoucher(query);
-            VoucherVOS.forEach(voucherVO -> log.info("🔍 搜索结果：{}", voucherVO));
-            return VoucherVOS;
-        });
-        List<VoucherVO> voucherVOS = future.get(10, TimeUnit.SECONDS);
-        return voucherVOS;
+        log.info("查询的店铺名称为{},券的类型：{}，查询的类别：{}", shopName, type, typeId);
+        VoucherVO voucher = new VoucherVO();
+        voucher.setShopName(shopName);
+        voucher.setType(type);
+        voucher.setTypeId(typeId);
+        //rag查询
+        List<VoucherVO> voucherList = voucherRagService.getVoucherList(voucher, userMessage);
+        voucherList.forEach(voucherVO -> log.info("🔍 返回搜索结果：{}", voucherVO));
+        return voucherList;
     }
 
 

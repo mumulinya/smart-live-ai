@@ -36,6 +36,14 @@ public class milvusConfig {
                 .build());
     }
     /**
+     * 优惠券向量库
+     */
+    @Bean
+    public VectorStore commentVectorStore(MilvusServiceClient milvusClient, OpenAiEmbeddingModel embeddingModel) {
+
+        return   getMilvusVectorStoreBuilder(milvusClient, embeddingModel).collectionName("comment").build();
+    }
+    /**
      * 店铺向量库
      */
     @Bean
@@ -47,9 +55,9 @@ public class milvusConfig {
      * 优惠券向量库
      */
     @Bean
-    public VectorStore couponVectorStore(MilvusServiceClient milvusClient, OpenAiEmbeddingModel embeddingModel) {
+    public VectorStore voucherVectorStore(MilvusServiceClient milvusClient, OpenAiEmbeddingModel embeddingModel) {
 
-        return   getMilvusVectorStoreBuilder(milvusClient, embeddingModel).collectionName("coupon").build();
+        return   getMilvusVectorStoreBuilder(milvusClient, embeddingModel).collectionName("voucher").build();
     }
     public MilvusVectorStore.Builder getMilvusVectorStoreBuilder(MilvusServiceClient milvusClient, OpenAiEmbeddingModel embeddingModel) {
 
