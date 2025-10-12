@@ -54,6 +54,8 @@ public class VoucherVO   implements Serializable
     /** 1,上架; 2,下架; 3,过期 */
     private Integer status;
 
+    private Long userId;
+
     public Long getTypeId() {
         return typeId;
     }

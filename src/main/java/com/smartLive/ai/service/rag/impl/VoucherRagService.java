@@ -1,6 +1,8 @@
 package com.smartLive.ai.service.rag.impl;
 
+import com.smartLive.ai.entity.vo.Result;
 import com.smartLive.ai.entity.vo.VoucherVO;
+import com.smartLive.ai.feign.OrderClient;
 import com.smartLive.ai.service.rag.IVoucherRagService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +29,9 @@ public class VoucherRagService implements IVoucherRagService {
     @Qualifier("voucherVectorStore")
     private final VectorStore voucherVectorStore;
 
+    @Autowired
+    private final OrderClient orderClient;
+
     /**
      * 获取优惠券列表
      *
@@ -35,7 +41,7 @@ public class VoucherRagService implements IVoucherRagService {
      */
     @Override
     public List<VoucherVO> getVoucherList(VoucherVO voucherVo, String userMessage) {
-        String ragQuery = userMessage != null ? userMessage : "优惠券";
+        String ragQuery = userMessage != null ? userMessage : "代金券";
         List<Document> results = voucherVectorStore.similaritySearch(
                 SearchRequest.builder()
                 .query(ragQuery)
@@ -47,6 +53,66 @@ public class VoucherRagService implements IVoucherRagService {
         List<VoucherVO> vouchers = convertDocumentsToVoucherVO(results);
             log.info("🔍 RAG搜索结果：{}", results);
         return vouchers;
+    }
+    /**
+     * 抢购优惠券
+     *
+     * @param voucherVo
+     * @return
+     */
+    @Override
+    public String orderVoucher(VoucherVO voucherVo) {
+        Long userId = voucherVo.getUserId();
+        List<Document> results = voucherVectorStore.similaritySearch(
+                SearchRequest.builder()
+                        .filterExpression(buildFilterExpression(voucherVo))
+                        .topK(1)
+                        .build());
+        log.info("🔍 RAG搜索结果：{}", results);
+        //要下单的优惠券
+        VoucherVO vo = convertDocumentToVoucherVO(results.get(0));
+        if (vo == null) {
+            return "没有找到该优惠券";
+        }
+        log.info("下单的优惠券为" + vo);
+        if (vo.getType() == 1 && vo.getStock() <= 0) {
+            log.info("该优惠券已售罄");
+            return "该优惠券已售罄";
+        }
+        try {
+            Result result = null;
+            //普通券
+            if (vo.getType() == 0) {
+                CompletableFuture<Result> future = CompletableFuture.supplyAsync(() -> {
+                    Result re = orderClient.buyVoucher(vo.getId(), userId);
+                    return re;
+                });
+                result = future.get();
+                if (result.getSuccess()) {
+                    return "抢购成功，订单id为" + result.getData();
+                } else {
+                    return  result.getErrorMsg();
+                }
+            }
+            //秒杀券
+            else if (vo.getType() == 1) {
+                CompletableFuture<Result> future = CompletableFuture.supplyAsync(() -> {
+                    Result re = orderClient.seckillVoucher(vo.getId(), userId);
+                    return re;
+                });
+                result = future.get();
+
+                if (result.getSuccess()) {
+                    return "抢购成功,订单id为" + result.getData();
+                } else {
+                    return  result.getErrorMsg();
+                }
+            }
+        }catch (Exception e){
+            log.error("抢购失败", e);
+            return "抢购失败";
+        }
+        return "抢购失败";
     }
     /**
      * 构建过滤条件
@@ -61,6 +127,8 @@ public class VoucherRagService implements IVoucherRagService {
             filters.add("type == " + voucherVO.getType());
         if(voucherVO.getTypeId() != null)
             filters.add("typeId == " + voucherVO.getTypeId());
+        if(voucherVO.getTitle() != null)
+            filters.add(String.format("title == '%s'", voucherVO.getTitle()));
         return filters.isEmpty() ? "" : String.join(" && ", filters);
     }
 

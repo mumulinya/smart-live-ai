@@ -28,8 +28,14 @@ public class ShopTools {
             Long typeId,
             @Parameter(description = "所在区域或商圈，如：陆家嘴、长沙五一广场，北京天安门", required = false)
             String area,
-            @Parameter(description = "具体地址，如：上海浦东新区", required = false)
+            @Parameter(description = "用户搜索需求提到的地区，不包括用户所在地，如：上海浦东新区", required = false)
             String address,
+            @ToolParam(description = "用户所在地区，用户搜索需求有提到地区的话，就为空", required = false)
+            String district,
+            @Parameter(description = "用户经度坐标", required = false)
+            Double x,
+            @Parameter(description = "用户纬度坐标", required = false)
+            Double y,
             @Parameter(description = "价格区间描述，如：人均50以下、80-120", required = false)
             Integer avgPrice,
             @Parameter(description = "排序方式：score(评分高优先), distance_asc(距离近优先), sold(销量高优先)", required = false)
@@ -37,8 +43,8 @@ public class ShopTools {
             @ToolParam(description = "用户原始消息，用于RAG查询", required = false)
             String userMessage
     ) throws ExecutionException, InterruptedException, TimeoutException {
-        log.info("🔍 正在调用searchShopsByCategory | category={}, area={}, avgPrice={}, field={},userMessage={}",
-                typeId, area, avgPrice, field, userMessage);
+        log.info("🔍 正在调用searchShopsByCategory | category={}, area={}, avgPrice={}, field={},userMessage={},district={},x={},y={}",
+                typeId, area, avgPrice, field, userMessage, district, x, y);
 
         // TODO: 实际调用 service 层，内部会根据 category 映射 typeId，解析 avgPrice，计算 x/y 距离等
         ShopVO shopQuery = new ShopVO();
@@ -46,6 +52,9 @@ public class ShopTools {
         shopQuery.setArea(area);
         shopQuery.setAddress(address);
         shopQuery.setAvgPrice(avgPrice);
+        shopQuery.setDistrict(district);
+        shopQuery.setX(x);
+        shopQuery.setY(y);
         ShopQuery.Sort sort = new ShopQuery.Sort();
         sort.setField(field);
         sort.setAsc(true);
@@ -62,6 +71,8 @@ public class ShopTools {
             String name,
             @ToolParam(description = "是否包含用户评论列表，默认false", required = false)
             Boolean includeReviews,
+            @ToolParam(description = "用户所在的地区", required = false)
+            String district,
             @ToolParam(description = "用户原始消息，用于RAG查询", required = false)
             String userMessage
     ) throws ExecutionException, InterruptedException, TimeoutException {
@@ -108,11 +119,5 @@ public class ShopTools {
     ) {
         log.info("📝 searchTantanNotes | keyword={}, category={}, authorType={}, sortBy={}",
                 keyword, category, authorType, sortBy);
-    }
-
-    @Tool(description = "获取当前登录用户的信息（用于个性化推荐），无需传参")
-    public void getUserProfile() {
-        log.info("👤 getUserProfile | 获取当前用户信息");
-
     }
 }

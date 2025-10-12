@@ -16,4 +16,13 @@ public interface IVoucherRagService {
      * @return
      */
     List<VoucherVO> getVoucherList(VoucherVO voucherVo, String userMessage);
+
+
+    /**
+     * 订单优惠券
+     *
+     * @param voucherVO
+     * @return
+     */
+     String orderVoucher(VoucherVO voucherVO);
 }

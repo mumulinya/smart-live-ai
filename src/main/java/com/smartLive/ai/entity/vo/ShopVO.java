@@ -49,5 +49,11 @@ public class ShopVO {
     private String openHours;
 
     @TableField(exist = false)
+    /** 距离*/
     private Double distance;
+    /** 所属区域，例如：浦东新区 */
+    private String district;
+
+    /** 距离文本，例如：500米 */
+    private String distanceText;
 }

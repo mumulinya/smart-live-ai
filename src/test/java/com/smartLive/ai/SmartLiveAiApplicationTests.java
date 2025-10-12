@@ -2,9 +2,11 @@ package com.smartLive.ai;
 
 import com.smartLive.ai.entity.query.ShopQuery;
 import com.smartLive.ai.entity.vo.CommentVO;
+import com.smartLive.ai.entity.vo.Result;
 import com.smartLive.ai.entity.vo.ShopVO;
 import com.smartLive.ai.entity.vo.VoucherVO;
 import com.smartLive.ai.feign.CommentClient;
+import com.smartLive.ai.feign.OrderClient;
 import com.smartLive.ai.feign.ShopClient;
 import com.smartLive.ai.feign.VoucherClient;
 import com.smartLive.ai.service.handlers.impl.CommentHandler;
@@ -59,6 +61,9 @@ class SmartLiveAiApplicationTests {
 
     @Autowired
     private CommentHandler commentHandler;
+
+    @Autowired
+    private OrderClient orderClient;
     @Test
     public void testVectorStore(){
         Resource resource = new FileSystemResource("D:/智评生活/heima-ai/中二知识笔记.pdf");
@@ -225,21 +230,20 @@ class SmartLiveAiApplicationTests {
 
                             // 构建元数据
                             Map<String, Object> metadata = new HashMap<>();
-                            metadata.put("id", voucher.getId());
-                            metadata.put("shopId", voucher.getShopId());
-                            metadata.put("typeId", voucher.getTypeId());
-                            metadata.put("shopName", voucher.getShopName());
-                            metadata.put("title", voucher.getTitle());
-                            metadata.put("subTitle", voucher.getSubTitle());
-                            metadata.put("rules", voucher.getRules());
-                            metadata.put("payValue", voucher.getPayValue());
-                            metadata.put("actualValue", voucher.getActualValue());
-                            metadata.put("type", voucher.getType());
-                            metadata.put("status", voucher.getStatus());
-//                            metadata.put("stock", voucher.getStock());
-//                            metadata.put("beginTime", voucher.getBeginTime());
-//                            metadata.put("endTime", voucher.getEndTime());
-
+                            putIfNotNull(metadata, "id", voucher.getId());
+                            putIfNotNull(metadata, "shopId", voucher.getShopId());
+                            putIfNotNull(metadata, "typeId", voucher.getTypeId());
+                            putIfNotNull(metadata, "shopName", voucher.getShopName());
+                            putIfNotNull(metadata, "title", voucher.getTitle());
+                            putIfNotNull(metadata, "subTitle", voucher.getSubTitle());
+                            putIfNotNull(metadata, "rules", voucher.getRules());
+                            putIfNotNull(metadata, "payValue", voucher.getPayValue());
+                            putIfNotNull(metadata, "actualValue", voucher.getActualValue());
+                            putIfNotNull(metadata, "type", voucher.getType());
+                            putIfNotNull(metadata, "status", voucher.getStatus());
+                            putIfNotNull(metadata, "stock", voucher.getStock());
+                            putIfNotNull(metadata, "beginTime", voucher.getBeginTime());
+                            putIfNotNull(metadata, "endTime", voucher.getEndTime());
                             return new Document(content, metadata);
                         })
                         .toList();
@@ -338,5 +342,14 @@ class SmartLiveAiApplicationTests {
         if (value != null) {
             map.put(key, value);
         }
+    }
+
+    @Test
+    public void testOrderVoucher() {
+//        orderClient.seckillVoucher(1L);
+        Result result = orderClient.buyVoucher(1L, 1010L);
+        System.out.println("订单创建结果为"+result.getSuccess());
+        System.out.println("订单创建结果为"+result.getErrorMsg());
+        System.out.println("订单id为"+result.getData());
     }
 }
