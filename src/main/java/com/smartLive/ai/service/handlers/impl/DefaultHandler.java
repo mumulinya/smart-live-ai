@@ -82,8 +82,12 @@ public class DefaultHandler implements ChatHandler {
                  - 提供清晰、结构化的信息
                                 
                  ##  用户问题
-                 %s             
-                 ## 回答规范
+                 %s        
+                 ## 用户当前位置：
+                   - 所在地区："%s"
+                   - 经度：%s
+                    - 纬度：%s     
+                  ## 回答规范
                                 
                  ### 对于明确的问题
                  1. **直接回答核心问题**
@@ -107,7 +111,7 @@ public class DefaultHandler implements ChatHandler {
                  - **理解偏差**："如果我理解有误，请告诉我您的具体需求"
                  - **系统限制**："目前我主要专注于本地生活服务，其他问题可能无法完美解答"      
                  我会尽我所能为您提供准确、有用的本地生活信息服务！😊
-                """.formatted(request.getMessage());
+                """.formatted(request.getMessage(),request.getDistrict(),request.getX(),request.getY());
     }
 
 

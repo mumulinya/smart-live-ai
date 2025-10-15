@@ -13,6 +13,9 @@ import reactor.core.publisher.Flux;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * 店铺搜索处理器
+ */
 @Slf4j
 @Service
 public class ShopSearchHandler implements ChatHandler {

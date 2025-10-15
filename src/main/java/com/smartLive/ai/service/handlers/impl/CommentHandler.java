@@ -15,7 +15,9 @@ import reactor.core.publisher.Flux;
 
 import java.util.Date;
 import java.util.List;
-
+/**
+ * 评论处理器
+ */
 @Slf4j
 @Service
 public class CommentHandler implements ChatHandler {

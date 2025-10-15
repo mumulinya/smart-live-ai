@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -21,7 +20,6 @@ import java.util.concurrent.TimeoutException;
 public class ShopTools {
     private final IShopRagService shopRagService;
 
-    @Async
     @Tool(description = "根据商铺类型搜索店铺。支持按位置、价格、排序过滤。示例：'找附近的川菜馆'")
     public List<ShopVO> searchShopsByCategory(
             @Parameter(description = "商铺类型名称，如：美食、美发、健身", required = true)
@@ -87,9 +85,6 @@ public class ShopTools {
         // TODO: 查询详情 + 评论
         return vo;
     }
-
-
-
     @Tool(description = "搜索团购套餐。示例：'推荐一些便宜的自助餐团购'")
     public void searchGroupBuyingDeals(
             @ToolParam(description = "必须填写的类别，如：美食", required = true)
