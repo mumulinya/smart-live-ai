@@ -60,26 +60,31 @@ public class InMemoryChatHistoryRepository implements ChatHistoryRepository {
         // 2.读取本地会话历史和会话记忆
         FileSystemResource historyResource = new FileSystemResource("chat-history.json");
         FileSystemResource memoryResource = new FileSystemResource("chat-memory.json");
-        if (!historyResource.exists()) {
-            return;
-        }
+
+        // 检查文件是否存在且不为空
         try {
             // 会话历史
-            Map<String, List<String>> chatIds = this.objectMapper.readValue(historyResource.getInputStream(), new TypeReference<>() {
-            });
-            if (chatIds != null) {
-                this.chatHistory = chatIds;
+            if (historyResource.exists() && historyResource.getFile().length() > 0) {
+                Map<String, List<String>> chatIds = this.objectMapper.readValue(historyResource.getInputStream(), new TypeReference<>() {});
+                if (chatIds != null) {
+                    this.chatHistory = chatIds;
+                }
             }
+
             // 会话记忆
-            Map<String, List<Msg>> memory = this.objectMapper.readValue(memoryResource.getInputStream(), new TypeReference<>() {
-            });
-            if (memory != null) {
-                memory.forEach(this::convertMsgToMessage);
+            if (memoryResource.exists() && memoryResource.getFile().length() > 0) {
+                Map<String, List<Msg>> memory = this.objectMapper.readValue(memoryResource.getInputStream(), new TypeReference<>() {});
+                if (memory != null) {
+                    memory.forEach(this::convertMsgToMessage);
+                }
             }
         } catch (IOException ex) {
-            throw new RuntimeException(ex);
+            log.warn("Failed to load chat history from files, starting with empty history", ex);
+            // 保持初始化的空集合状态
+            this.chatHistory = new HashMap<>();
         }
     }
+
 
     private void convertMsgToMessage(String chatId, List<Msg> messages) {
         this.chatMemory.add(chatId, messages.stream().map(Msg::toMessage).toList());

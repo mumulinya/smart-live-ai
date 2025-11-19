@@ -2,7 +2,7 @@ package com.smartLive.ai.service.rag.impl;
 
 import com.smartLive.ai.entity.vo.Result;
 import com.smartLive.ai.entity.vo.VoucherVO;
-import com.smartLive.ai.feign.OrderClient;
+import com.smartLive.ai.feign.VoucherClient;
 import com.smartLive.ai.service.rag.IVoucherRagService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ public class VoucherRagService implements IVoucherRagService {
     private final VectorStore voucherVectorStore;
 
     @Autowired
-    private final OrderClient orderClient;
+    private final VoucherClient voucherClient;
 
     /**
      * 获取优惠券列表
@@ -84,7 +84,7 @@ public class VoucherRagService implements IVoucherRagService {
             //普通券
             if (vo.getType() == 0) {
                 CompletableFuture<Result> future = CompletableFuture.supplyAsync(() -> {
-                    Result re = orderClient.buyVoucher(vo.getId(), userId);
+                    Result re = voucherClient.buyVoucher(vo.getId(), userId);
                     return re;
                 });
                 result = future.get();
@@ -97,7 +97,7 @@ public class VoucherRagService implements IVoucherRagService {
             //秒杀券
             else if (vo.getType() == 1) {
                 CompletableFuture<Result> future = CompletableFuture.supplyAsync(() -> {
-                    Result re = orderClient.seckillVoucher(vo.getId(), userId);
+                    Result re = voucherClient.seckillVoucher(vo.getId(), userId);
                     return re;
                 });
                 result = future.get();

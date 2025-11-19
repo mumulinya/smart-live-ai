@@ -335,7 +335,7 @@ class SmartLiveAiApplicationTests {
         commentVO.setSourceType(2);
         commentVO.setSourceId(1L);
         commentVO.setSourceName("海底捞火锅");
-        commentHandler.aiCreateComment(commentVO);
+//        commentHandler.aiCreateComment(commentVO);
         }
     // 工具方法防止输入空值
     private void putIfNotNull(Map<String, Object> map, String key, Object value) {

@@ -171,7 +171,7 @@ public class VoucherHandler implements ChatHandler {
                 ### 示例4：用户直接下单
                 用户："我要下单海底捞的100元代金券"
                 → 调用：`orderVoucher(shopName="海底捞", voucherName="100元代金券", type=0, userMessage="我要下单海底捞的100元代金券")`
-                回答："✅ 下单成功！您的海底捞100元代金券已购买完成，请及时使用～"
+                回答："✅ 下单成功！您的海底捞100元代金券已下单完成，请及时去“我的订单”进行付款～"
                 ### 示例5：用户指定店铺
                 用户："外婆家的优惠券"
                 → 调用：`listVoucher(shopName='外婆家')`

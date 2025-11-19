@@ -1,6 +1,7 @@
 package com.smartLive.ai.service.handlers.impl;
 
 import com.smartLive.ai.entity.request.AIChatRequest;
+import com.smartLive.ai.entity.request.AIGenerateRequest;
 import com.smartLive.ai.entity.vo.CommentVO;
 import com.smartLive.ai.feign.CommentClient;
 import com.smartLive.ai.service.ai.AIClient;
@@ -13,8 +14,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
 /**
  * 评论处理器
  */
@@ -231,12 +234,38 @@ public class CommentHandler implements ChatHandler {
     /**
      * ai生成评论
      *
-     * @param commentVO
+     * @param
      * @return
      */
-    public void aiCreateComment(CommentVO commentVO) {
+    public void aiCreateComment(List<AIGenerateRequest> list) {
+        List<CommentVO> comments = new ArrayList<>();
+        list.forEach(request -> {
+            request.getSourceIds().forEach(sourceId -> {
+                CommentVO commentVO = new CommentVO();
+                commentVO.setSourceType(Integer.valueOf(request.getSourceType()));
+                commentVO.setSourceId(sourceId);
+                CommentVO comment = createComment(commentVO);
+                comments.add(comment);
+            });
+        });
+        if (comments.isEmpty()){
+            return;
+        }
+        log.info("要生成的评价为，参数：{}", comments);
+        // 保存
+        commentClient.saveAiCreateComment(comments);
+    }
+    /**
+     * 创建评论
+     *
+     * @param commentVO
+     */
+    private CommentVO createComment(CommentVO commentVO){
         // 获取评论
         List<CommentVO> comments = commentRagService.getComments(commentVO, null);
+        if (comments == null || comments.isEmpty()) {
+            return null;
+        }
         String prompt = buildSummaryPrompt(comments);
         String context = aiClient.firstGenerate(prompt);
         commentVO.setContent(context);
@@ -247,9 +276,7 @@ public class CommentHandler implements ChatHandler {
         commentVO.setParentId(0L);
         commentVO.setIsAIGenerated(true);
         log.info("生成的评论为：{}", commentVO);
-        // 保存
-        commentClient.saveAiCreateComment(commentVO);
-
+        return commentVO;
     }
 
     /**

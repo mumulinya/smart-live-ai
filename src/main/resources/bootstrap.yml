@@ -11,6 +11,12 @@ spring:
   application:
     # 应用名称
     name: smartLive-ai
+  rabbitmq:
+    username: smart-live
+    password: 123167
+    host: 192.168.182.20
+    virtual-host: smart-live
+    port: 5672
   ai:
     vectorstore:
 #      es向量库

@@ -1,7 +1,6 @@
 package com.smartLive.ai.controller;
 
 import com.smartLive.ai.entity.request.AIChatRequest;
-import com.smartLive.ai.entity.vo.CommentVO;
 import com.smartLive.ai.repository.ChatHistoryRepository;
 import com.smartLive.ai.service.handlers.impl.CommentHandler;
 import com.smartLive.ai.service.orchestration.AIChatOrchestrator;
@@ -13,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
+
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @RestController
@@ -46,7 +48,7 @@ public class AIChatController {
         }
     }
     @PostMapping("/crateComment")
-    public void crateComment(@RequestBody CommentVO commentVO) {
-        commentHandler.aiCreateComment(commentVO);
+    public void crateComment(@RequestBody Map<Integer, Set<Long>> map) {
+//        commentHandler.aiCreateComment(map);
     }
 }

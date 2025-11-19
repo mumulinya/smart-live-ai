@@ -14,5 +14,5 @@ public interface CommentClient {
     List<CommentVO> searchCommentList();
 
     @PostMapping("/comment/saveAiCreateComment")
-    void saveAiCreateComment(@RequestBody CommentVO commentVO);
+    void saveAiCreateComment(@RequestBody List<CommentVO> comments);
 }

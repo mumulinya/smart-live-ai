@@ -56,6 +56,9 @@ public class CommentRagService implements ICommentRagService {
         if(commentVO.getSourceName() != null){
             filters.add(String.format("sourceName == '%s'", commentVO.getSourceName()));
         }
+        if(commentVO.getSourceId() != null){
+            filters.add("sourceId == " + commentVO.getSourceId());
+        }
         return filters.isEmpty() ? "" : String.join(" && ", filters);
     }
 
