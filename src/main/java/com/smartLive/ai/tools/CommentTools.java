@@ -15,7 +15,7 @@ import java.util.List;
 public class CommentTools {
 
     public final ICommentRagService commentRagService;
-    @Tool(description = "根据条件获取评论列表")
+    @Tool(name = "getComments" ,description = "根据条件获取评论列表")
     public List<CommentVO>getComments(
             @ToolParam(description = "评论来源类型")
             int sourceType,

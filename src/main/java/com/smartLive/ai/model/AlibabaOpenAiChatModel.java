@@ -3,6 +3,7 @@ package com.smartLive.ai.model;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccessor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -44,7 +45,7 @@ import reactor.core.publisher.Mono;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
-
+@Slf4j
 public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements ChatModel {
 
     private static final Logger logger = LoggerFactory.getLogger(AlibabaOpenAiChatModel.class);
@@ -250,6 +251,7 @@ public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements C
 
         if (ToolCallingChatOptions.isInternalToolExecutionEnabled(prompt.getOptions()) && response != null
                 && response.hasToolCalls()) {
+            log.info("原始 LLM 响应: {}", response);
             var toolExecutionResult = this.toolCallingManager.executeToolCalls(prompt, response);
             if (toolExecutionResult.returnDirect()) {
                 // Return tool execution result directly to the client.
@@ -270,6 +272,14 @@ public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements C
 
     @Override
     public Flux<ChatResponse> stream(Prompt prompt) {
+        // 打印工具列表
+        log.info("Prompt received: {}", prompt);
+        var options = prompt.getOptions();
+        if (options != null ) {
+            log.info("Tools found in Prompt: {}", options);
+        } else {
+            log.warn("No tools found in Prompt.");
+        }
         // Before moving any further, build the final request Prompt,
         // merging runtime and default options.
         Prompt requestPrompt = buildRequestPrompt(prompt);
@@ -374,6 +384,7 @@ public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements C
             Flux<ChatResponse> flux = chatResponse.flatMap(response -> {
 
                         if (ToolCallingChatOptions.isInternalToolExecutionEnabled(prompt.getOptions()) && response.hasToolCalls()) {
+                            log.info("原始 LLM 响应: {}", response);
                             var toolExecutionResult = this.toolCallingManager.executeToolCalls(prompt, response);
                             if (toolExecutionResult.returnDirect()) {
                                 // Return tool execution result directly to the client.

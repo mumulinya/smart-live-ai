@@ -17,7 +17,7 @@ spring:
       api-key: sk-f2ef71a7bc0d4eadae5f54547c5dad4a
       chat:
         options:
-          model: deepseek-v3.1
+          model: deepseek-v3
       embedding:
         options:
           model: text-embedding-v3

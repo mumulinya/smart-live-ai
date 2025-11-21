@@ -19,7 +19,7 @@ public class VoucherTools {
 
 
     private final VoucherRagService voucherRagService;
-    @Tool(description = "列出某类商铺或特定店铺的可用优惠券。示例：'星巴克有什么优惠？'")
+    @Tool(name = "listVoucher",description = "列出某类商铺或特定店铺的可用优惠券。示例：'星巴克有什么优惠？'")
     public List<VoucherVO> listVoucher(
             @ToolParam(description = "店铺名称", required = false)
             String shopName,
@@ -45,7 +45,7 @@ public class VoucherTools {
 
 
 
-    @Tool(description = "抢购代金券，示例：我要下单xxx店铺的xxx代金券")
+    @Tool(name = "orderVoucher",description = "下单代金券，示例：我要下单xxx店铺的xxx代金券")
     public String orderVoucher(
             @ToolParam(description = "店铺id，精确查询", required = false)
             Long shopId,

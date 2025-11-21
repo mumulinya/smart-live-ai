@@ -20,7 +20,7 @@ import java.util.concurrent.TimeoutException;
 public class ShopTools {
     private final IShopRagService shopRagService;
 
-    @Tool(description = "根据商铺类型搜索店铺。支持按位置、价格、排序过滤。示例：'找附近的川菜馆'")
+    @Tool( description = "根据商铺类型搜索店铺。支持按位置、价格、排序过滤。示例：'找附近的川菜馆'")
     public List<ShopVO> searchShopsByCategory(
             @Parameter(description = "商铺类型名称，如：美食、美发、健身", required = true)
             Long typeId,
@@ -61,7 +61,7 @@ public class ShopTools {
         return shopList;
     }
 
-    @Tool(description = "获取某个店铺的详细信息（含地址、营业时间、评分、评论数量等）。示例：'海底捞几点关门？'")
+    @Tool(name = "getShopDetails", description = "获取某个店铺的详细信息（含地址、营业时间、评分、评论数量等）。示例：'海底捞几点关门？'")
     public ShopVO getShopDetails(
             @ToolParam(description = "店铺id", required = false)
             Long id,
@@ -85,7 +85,7 @@ public class ShopTools {
         // TODO: 查询详情 + 评论
         return vo;
     }
-    @Tool(description = "搜索团购套餐。示例：'推荐一些便宜的自助餐团购'")
+    @Tool(name = "searchGroupBuyingDeals", description = "搜索团购套餐。示例：'推荐一些便宜的自助餐团购'")
     public void searchGroupBuyingDeals(
             @ToolParam(description = "必须填写的类别，如：美食", required = true)
             String category,
@@ -101,7 +101,7 @@ public class ShopTools {
         return ;
     }
 
-    @Tool(description = "搜索用户发布的探店笔记（图文内容）。示例：'最近有人分享过日料探店吗？要环境好的。'")
+    @Tool(name = "searchTantanNotes", description = "搜索用户发布的探店笔记（图文内容）。示例：'最近有人分享过日料探店吗？要环境好的。'")
     public void searchTantanNotes(
             @ToolParam(description = "关键词，如：火锅、拍照好看、适合约会", required = false)
             String keyword,
