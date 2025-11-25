@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 
 @Component
 @Slf4j
@@ -19,6 +20,8 @@ public class AiListener {
 
     @Autowired
     private CommentHandler commentHandler;
+    @Autowired
+    private ExecutorService executorService;
     //
     @RabbitListener(bindings=@QueueBinding(
             value = @Queue(name = MqConstants.AI_COMMENT_QUEUE,declare = "true"),
@@ -26,11 +29,12 @@ public class AiListener {
             key = MqConstants.AI_COMMENT_ROUTING
     ))
     public void handleAiCreateComment(List<AIGenerateRequest> list){
-        list.forEach(item->{
-            log.info("接收到的参数{}",item.toString());
-            item.setSourceIds(item.getSourceIds().subList(0, 4));
-        });
-        log.info("接收到ai生成评论请求{}",list.toString());
-        commentHandler.aiCreateComment(list);
+      executorService.submit(()->{
+          list.forEach(item->{
+              item.setSourceIds(item.getSourceIds().subList(0, 4));
+          });
+          log.info("线程：{}接收到ai生成评论请求{}",list);
+          commentHandler.aiCreateComment(list);
+      });
     }
 }
