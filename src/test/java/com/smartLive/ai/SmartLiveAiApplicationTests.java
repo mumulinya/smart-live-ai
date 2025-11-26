@@ -9,7 +9,7 @@ import com.smartLive.ai.feign.CommentClient;
 import com.smartLive.ai.feign.OrderClient;
 import com.smartLive.ai.feign.ShopClient;
 import com.smartLive.ai.feign.VoucherClient;
-import com.smartLive.ai.service.handlers.impl.CommentHandler;
+import com.smartLive.ai.service.strategy.handlers.impl.CommentHandler;
 import com.smartLive.ai.utils.VectorDistanceUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;

@@ -1,5 +1,5 @@
-package com.smartLive.ai.config;
-import com.smartLive.ai.service.handlers.ChatHandler;
+package com.smartLive.ai.config.strategy;
+import com.smartLive.ai.service.strategy.handlers.ChatHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -8,6 +8,9 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * 基于 Spring 容器管理的策略分发模式
+ */
 @Configuration
 public class HandlerAutoConfig {
     

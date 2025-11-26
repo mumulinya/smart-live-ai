@@ -36,7 +36,7 @@ public class milvusConfig {
                 .build());
     }
     /**
-     * 优惠券向量库
+     * 评论向量库
      */
     @Bean
     public VectorStore commentVectorStore(MilvusServiceClient milvusClient, OpenAiEmbeddingModel embeddingModel) {

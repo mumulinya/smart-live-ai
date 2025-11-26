@@ -1,8 +1,11 @@
-package com.smartLive.ai.service.handlers;
+package com.smartLive.ai.service.strategy.handlers;
 
 import com.smartLive.ai.entity.request.AIChatRequest;
 import reactor.core.publisher.Flux;
 
+/**
+ * 使用策略模式创建bean
+ */
 public interface ChatHandler {
     
     /**

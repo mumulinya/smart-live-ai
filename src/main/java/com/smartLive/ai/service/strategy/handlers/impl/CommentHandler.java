@@ -1,11 +1,11 @@
-package com.smartLive.ai.service.handlers.impl;
+package com.smartLive.ai.service.strategy.handlers.impl;
 
 import com.smartLive.ai.entity.request.AIChatRequest;
 import com.smartLive.ai.entity.request.AIGenerateRequest;
 import com.smartLive.ai.entity.vo.CommentVO;
 import com.smartLive.ai.feign.CommentClient;
 import com.smartLive.ai.service.ai.AIClient;
-import com.smartLive.ai.service.handlers.ChatHandler;
+import com.smartLive.ai.service.strategy.handlers.ChatHandler;
 import com.smartLive.ai.service.rag.impl.CommentRagService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.vectorstore.VectorStore;
