@@ -15,8 +15,6 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -24,33 +22,27 @@ public class MilvusSyncListener {
 
     @Autowired
     private ExecutorService executorService;
-
+    @Autowired
     private Map<String, MilvusSyncStrategy> milvusStrategyMap;
 
     //基于 Spring 容器管理的策略分发模式
-    @Autowired
-    public MilvusSyncListener(List<MilvusSyncStrategy> strategies) {
-        this.milvusStrategyMap = strategies.stream()
-                .collect(Collectors.toMap(
-                        MilvusSyncStrategy::getDataType,  // 使用 dataType 作为键
-                        Function.identity()               // 策略对象作为值
-                ));
-    }
+//    @Autowired
+//    public MilvusSyncListener(List<MilvusSyncStrategy> strategies) {
+//        this.milvusStrategyMap = strategies.stream()
+//                .collect(Collectors.toMap(
+//                        MilvusSyncStrategy::getDataType,  // 使用 dataType 作为键
+//                        Function.identity()               // 策略对象作为值
+//                ));
+//    }
 
     // ==================== 单条插入 ====================
     @RabbitListener(bindings = {
             @QueueBinding(value = @Queue(name = MqConstants.MILVUS_INSERT_QUEUE, declare = "true"),
                     exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_VOUCHER_INSERT),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_INSERT_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_USER_INSERT),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_INSERT_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_SHOP_INSERT),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_INSERT_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_BLOG_INSERT)
+                    key = {MqConstants.MILVUS_ROUTING_VOUCHER_INSERT,
+                            MqConstants.MILVUS_ROUTING_USER_INSERT,
+                            MqConstants.MILVUS_ROUTING_SHOP_INSERT,
+                            MqConstants.MILVUS_ROUTING_BLOG_INSERT})
     })
     public void handleSingleInsert(MilvusInsertRequest request) {
       executorService.submit(()->{
@@ -73,16 +65,10 @@ public class MilvusSyncListener {
     @RabbitListener(bindings = {
             @QueueBinding(value = @Queue(name = MqConstants.MILVUS_BATCH_INSERT_QUEUE, declare = "true"),
                     exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_VOUCHER_BATCH_INSERT),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_BATCH_INSERT_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_USER_BATCH_INSERT),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_BATCH_INSERT_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_SHOP_BATCH_INSERT),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_BATCH_INSERT_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_BLOG_BATCH_INSERT)
+                    key = {MqConstants.MILVUS_ROUTING_VOUCHER_BATCH_INSERT,
+                            MqConstants.MILVUS_ROUTING_USER_BATCH_INSERT,
+                            MqConstants.MILVUS_ROUTING_SHOP_BATCH_INSERT,
+                            MqConstants.MILVUS_ROUTING_BLOG_BATCH_INSERT})
     })
     public void handleBatchInsert(MilvusBatchInsertRequest request) {
        executorService.submit(()->{
@@ -101,20 +87,13 @@ public class MilvusSyncListener {
           });
     }
 
-    // ==================== 删除 ====================
     @RabbitListener(bindings = {
             @QueueBinding(value = @Queue(name = MqConstants.MILVUS_DELETE_QUEUE, declare = "true"),
                     exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_VOUCHER_DELETE),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_DELETE_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_USER_DELETE),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_DELETE_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_SHOP_DELETE),
-            @QueueBinding(value = @Queue(name = MqConstants.MILVUS_DELETE_QUEUE, declare = "true"),
-                    exchange = @Exchange(name = MqConstants.MILVUS_EXCHANGE),
-                    key = MqConstants.MILVUS_ROUTING_BLOG_DELETE)
+                    key = {MqConstants.MILVUS_ROUTING_VOUCHER_DELETE,
+                            MqConstants.MILVUS_ROUTING_USER_DELETE,
+                            MqConstants.MILVUS_ROUTING_SHOP_DELETE,
+                            MqConstants.MILVUS_ROUTING_BLOG_DELETE})
     })
     public void handleDelete(MilvusInsertRequest request) {
         executorService.submit(()->{
